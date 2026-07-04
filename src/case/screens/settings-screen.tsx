@@ -11,7 +11,9 @@ import { PrivacySecurityCard } from "@/case/components/privacy-security-card";
 import { RecordingConsentWarning } from "@/case/components/recording-consent-warning";
 import { ReplaceCaseOptionsCard } from "@/case/components/replace-case-options-card";
 import { SyncSettingsCard } from "@/case/components/sync-settings-card";
+import { eraseCaseDataFromDevice } from "@/case/erase-case-data";
 import { useCase } from "@/case/store";
+import { useSync } from "@/case/sync/sync-provider";
 import { trackCaseBackupDownloaded, trackCaseErased } from "@/analytics/product-analytics";
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -31,6 +33,7 @@ const Card = ({ title, children }: { title: string; children: React.ReactNode })
 
 export const SettingsScreen = () => {
     const { file, markBackedUp, eraseEverything } = useCase();
+    const { configured, user, signOut } = useSync();
     const navigate = useNavigate();
 
     const [pass, setPass] = useState("");
@@ -68,7 +71,11 @@ export const SettingsScreen = () => {
 
     const doErase = async () => {
         trackCaseErased();
-        await eraseEverything();
+        await eraseCaseDataFromDevice({
+            isSyncSignedIn: configured && Boolean(user),
+            signOutSync: signOut,
+            eraseEverything,
+        });
         navigate("/", { replace: true, state: { forceChecker: true } });
     };
 
