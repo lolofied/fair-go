@@ -4,6 +4,7 @@ export type SupportContactError =
     | "network"
     | "rate_limited"
     | "send_failed"
+    | "blocked"
     | "invalid"
     | "email_required"
     | "unknown";
@@ -46,6 +47,10 @@ export async function submitSupportContact(payload: SupportContactPayload): Prom
     }
 
     if (response.status >= 400 && response.status < 500) {
+        if (body?.error === "submission_blocked" || body?.error === "spam_detected") {
+            return { ok: false, error: "blocked" };
+        }
+
         if (body?.error === "email_required" || body?.error === "invalid_email") {
             return { ok: false, error: body.error === "email_required" ? "email_required" : "invalid" };
         }
@@ -64,6 +69,8 @@ export function supportContactErrorMessage(error: SupportContactError): string {
             return "Too many messages sent recently. Please wait a while before trying again.";
         case "send_failed":
             return "We could not send your message right now. Email us directly at support@fair-go.ai instead.";
+        case "blocked":
+            return "We could not send your message from this form. Email us directly at support@fair-go.ai instead.";
         case "invalid":
             return "Enter a valid email address and check your message.";
         case "email_required":

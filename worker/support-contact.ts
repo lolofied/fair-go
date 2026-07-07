@@ -107,7 +107,7 @@ export async function handleSupportContactRequest(request: Request, env: Support
 
     if (!validated.ok) {
         if (validated.error === "spam_detected") {
-            return jsonResponse({ ok: true });
+            return jsonResponse({ ok: false, error: "submission_blocked" }, 400);
         }
 
         return jsonResponse({ ok: false, error: validated.error }, 400);
