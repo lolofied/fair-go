@@ -14,8 +14,12 @@ interface SupportContactEnv {
     SUPPORT_FROM_EMAIL?: string;
 }
 
+type CloudflareCache = Cache & {
+    put(request: Request, response: Response, options?: { expirationTtl?: number }): Promise<void>;
+};
+
 type CloudflareCacheStorage = CacheStorage & {
-    default: Cache;
+    default: CloudflareCache;
 };
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
