@@ -14,6 +14,10 @@ interface SupportContactEnv {
     SUPPORT_FROM_EMAIL?: string;
 }
 
+type CloudflareCacheStorage = CacheStorage & {
+    default: Cache;
+};
+
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
     return new Response(JSON.stringify(body), {
         status,
@@ -29,7 +33,7 @@ async function isRateLimited(ip: string): Promise<boolean> {
         return false;
     }
 
-    const cache = caches.default;
+    const cache = (caches as CloudflareCacheStorage).default;
     const cacheKey = new Request(`https://rate-limit.internal/support/${encodeURIComponent(ip)}`);
     const existing = await cache.match(cacheKey);
 
