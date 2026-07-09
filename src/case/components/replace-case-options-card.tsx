@@ -13,14 +13,14 @@ import { useSync } from "@/case/sync/sync-provider";
 export const ReplaceCaseOptionsCard = () => {
     const navigate = useNavigate();
     const { file, startNewCase } = useCase();
-    const { configured, user, dekUnlocked } = useSync();
+    const { configured, user, dekUnlocked, lastPushedUpdatedAtRef } = useSync();
     const [warnOpen, setWarnOpen] = useState(false);
     const [pendingAction, setPendingAction] = useState<CaseReplaceAction | null>(null);
 
     if (!file) return null;
 
     const synced = configured && Boolean(user && dekUnlocked);
-    const saved = isCaseSavedExternally(file, { synced });
+    const saved = isCaseSavedExternally(file, { synced, syncedUpdatedAt: lastPushedUpdatedAtRef.current });
 
     const runAction = (action: CaseReplaceAction) => {
         setWarnOpen(false);
