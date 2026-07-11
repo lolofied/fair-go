@@ -123,6 +123,6 @@ export function purgeAll(): Promise<void> {
         const request = indexedDB.deleteDatabase(DB_NAME);
         request.onsuccess = () => resolve();
         request.onerror = () => reject(request.error);
-        request.onblocked = () => resolve();
+        request.onblocked = () => reject(new Error("Case data is still open in another tab or window. Close other Fair Go tabs and try again."));
     });
 }
