@@ -22,7 +22,7 @@ describe("case storage erasure", () => {
         const request = mockDeleteDatabase();
 
         const purged = purgeAll();
-        request.onsuccess?.({} as Event);
+        (request.onsuccess as ((event: Event) => void) | null)?.({} as Event);
 
         await expect(purged).resolves.toBeUndefined();
     });
@@ -31,7 +31,7 @@ describe("case storage erasure", () => {
         const request = mockDeleteDatabase();
 
         const purged = purgeAll();
-        request.onblocked?.({} as IDBVersionChangeEvent);
+        (request.onblocked as ((event: IDBVersionChangeEvent) => void) | null)?.({} as IDBVersionChangeEvent);
 
         await expect(purged).rejects.toThrow(/another tab or window/i);
     });
