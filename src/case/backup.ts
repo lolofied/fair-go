@@ -13,7 +13,7 @@ import {
     encryptJson,
     unlockWithPassphrase,
 } from "@/case/crypto";
-import { getAllFiles, putFile, saveCaseFile } from "@/case/storage";
+import { getFile, replaceCaseData } from "@/case/storage";
 import type { CaseFile, EncryptedBackup, EncryptedBackupV1, EncryptedBackupV2 } from "@/case/types";
 
 const PBKDF2_ITERATIONS = 250_000;
@@ -129,10 +129,13 @@ function backupFileToBlob(file: BackupFile): Blob {
 
 /** Build the full payload (case file + all stored files) from local storage. */
 export async function buildBackupPayload(caseFile: CaseFile): Promise<BackupPayload> {
-    const blobs = await getAllFiles();
     const files: Record<string, BackupFile> = {};
-    for (const [ref, blob] of Object.entries(blobs)) {
-        files[ref] = await blobToBackupFile(blob);
+    for (const doc of caseFile.documents) {
+        const blob = await getFile(doc.fileRef);
+        if (!blob) {
+            throw new Error(`Could not include "${doc.fileName}" in the backup because its stored file is missing.`);
+        }
+        files[doc.fileRef] = await blobToBackupFile(blob);
     }
     return { caseFile, files };
 }
@@ -165,10 +168,17 @@ export async function readEncryptedBackup(fileText: string, passphrase: string):
 
 /** Restore a decrypted payload into local storage (case file + files). */
 export async function restoreBackup(payload: BackupPayload): Promise<CaseFile> {
-    for (const [ref, file] of Object.entries(payload.files)) {
-        await putFile(ref, backupFileToBlob(file));
+    const files: Record<string, Blob> = {};
+
+    for (const doc of payload.caseFile.documents) {
+        const file = payload.files[doc.fileRef];
+        if (!file) {
+            throw new Error(`Could not restore "${doc.fileName}" because the backup is missing its stored file.`);
+        }
+        files[doc.fileRef] = backupFileToBlob(file);
     }
-    await saveCaseFile(payload.caseFile);
+
+    await replaceCaseData(payload.caseFile, files);
     return payload.caseFile;
 }
 

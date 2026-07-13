@@ -67,6 +67,35 @@ export async function saveCaseFile(file: CaseFile): Promise<void> {
     await tx(META_STORE, "readwrite", (s) => s.put(file, CASE_KEY));
 }
 
+export async function replaceCaseData(file: CaseFile, files: Record<string, Blob>): Promise<void> {
+    if (!isAvailable()) return;
+    const db = await openDB();
+    await new Promise<void>((resolve, reject) => {
+        const transaction = db.transaction([META_STORE, FILE_STORE], "readwrite");
+        const metaStore = transaction.objectStore(META_STORE);
+        const fileStore = transaction.objectStore(FILE_STORE);
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve();
+        };
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+        transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+        };
+
+        metaStore.put(file, CASE_KEY);
+        fileStore.clear();
+        for (const [ref, blob] of Object.entries(files)) {
+            fileStore.put(blob, ref);
+        }
+    });
+}
+
 /* ----------------------------------- files ---------------------------------- */
 
 export async function putFile(ref: string, blob: Blob): Promise<void> {
