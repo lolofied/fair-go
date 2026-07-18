@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadCheckerAnswers } from "@/checker/store";
+import { loadCheckerAnswers } from "@/checker/storage";
 import { prepareExternalCaseReplacement } from "@/case/case-replacement";
 import { emptyCaseFile } from "@/case/seed";
 

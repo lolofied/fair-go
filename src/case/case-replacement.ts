@@ -1,4 +1,4 @@
-import { clearCheckerStorage } from "@/checker/store";
+import { clearCheckerStorage } from "@/checker/storage";
 import type { CaseFile } from "@/case/types";
 
 /**
