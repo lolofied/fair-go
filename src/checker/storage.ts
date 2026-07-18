@@ -29,6 +29,15 @@ export function loadPersistedCheckerState(): PersistedCheckerState {
     }
 }
 
+export function savePersistedCheckerState(state: PersistedCheckerState): void {
+    if (typeof window === "undefined") return;
+    try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+        /* storage may be unavailable (private mode), so fail silently */
+    }
+}
+
 /** The persisted checker answers, for the documentation module's zero re-entry seeding. */
 export function loadCheckerAnswers(): CheckerAnswers {
     return loadPersistedCheckerState().answers;

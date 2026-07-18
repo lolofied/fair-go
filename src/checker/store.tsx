@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type PropsWithChildren } from "react";
 import { nextStep, resumeHistory, resumeScreen, stepSequence } from "@/checker/logic";
 import type { CheckerAnswers, StepId } from "@/checker/types";
-import { loadPersistedCheckerState, type CheckerScreen } from "@/checker/storage";
+import { loadPersistedCheckerState, savePersistedCheckerState, type CheckerScreen } from "@/checker/storage";
 
 export { clearCheckerStorage, loadCheckerAnswers, loadCheckerScreen } from "@/checker/storage";
 
@@ -95,11 +95,7 @@ export const CheckerProvider = ({ children }: PropsWithChildren) => {
     const [state, dispatch] = useReducer(reducer, undefined, loadPersistedCheckerState);
 
     useEffect(() => {
-        try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            /* storage may be unavailable (private mode), so fail silently */
-        }
+        savePersistedCheckerState(state);
     }, [state]);
 
     const value = useMemo<CheckerContextValue>(
