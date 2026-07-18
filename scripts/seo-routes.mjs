@@ -2,6 +2,22 @@
 
 export const SITE_URL = "https://fair-go.ai";
 
+/** Route path with trailing slash (except home). Matches Cloudflare static asset URLs. */
+export function canonicalPath(path) {
+    if (!path || path === "/") {
+        return "/";
+    }
+
+    return path.endsWith("/") ? path : `${path}/`;
+}
+
+/** Absolute canonical URL for sitemap entries. */
+export function absoluteUrl(path) {
+    const canonical = canonicalPath(path);
+
+    return canonical === "/" ? `${SITE_URL}/` : `${SITE_URL}${canonical}`;
+}
+
 export const PUBLIC_ROUTES = [
     {
         path: "/",

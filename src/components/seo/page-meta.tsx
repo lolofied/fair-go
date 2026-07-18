@@ -3,7 +3,7 @@
  * Render <PageMeta /> anywhere inside a page; React moves these tags into <head>.
  */
 
-import { OG_IMAGE, OG_IMAGE_ALT, OG_LOCALE, SITE_NAME, SITE_URL } from "@/config/site-seo";
+import { absoluteUrl, OG_IMAGE, OG_IMAGE_ALT, OG_LOCALE, SITE_NAME } from "@/config/site-seo";
 
 interface PageMetaProps {
     /** Full document title, e.g. "About Fair Go". */
@@ -17,7 +17,7 @@ interface PageMetaProps {
 }
 
 export const PageMeta = ({ title, description, path, noindex }: PageMetaProps) => {
-    const url = path ? `${SITE_URL}${path}` : `${SITE_URL}/`;
+    const url = absoluteUrl(path ?? "/");
 
     return (
         <>

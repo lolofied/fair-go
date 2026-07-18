@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { EmploymentResourceCategory, HelpResourceCategory, ResourceEntry } from "@/config/site-seo";
+import { canonicalPath, type EmploymentResourceCategory, type HelpResourceCategory, type ResourceEntry } from "@/config/site-seo";
 import { cx } from "@/utils/cx";
 
 const EMPLOYMENT_THUMB_CLASS: Record<EmploymentResourceCategory, string> = {
@@ -41,7 +41,7 @@ function ResourcePreview({ resource, className }: { resource: ResourceEntry; cla
 
 export function FeaturedResourceCard({ resource }: { resource: ResourceEntry }) {
     return (
-        <Link to={resource.path} className="group block">
+        <Link to={canonicalPath(resource.path)} className="group block">
             <ResourcePreview resource={resource} className="aspect-[16/9] w-full overflow-hidden rounded-[1.75rem]" />
             <div className="py-8 text-left sm:py-10">
                 <h3 className="max-w-2xl text-display-sm font-semibold tracking-tight text-primary transition duration-100 ease-linear group-hover:text-brand-secondary sm:text-display-md">
@@ -56,7 +56,7 @@ export function FeaturedResourceCard({ resource }: { resource: ResourceEntry }) 
 export function ResourceListItem({ resource }: { resource: ResourceEntry }) {
     return (
         <li className="border-b border-secondary last:border-b-0">
-            <Link to={resource.path} className="group flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:gap-8">
+            <Link to={canonicalPath(resource.path)} className="group flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:gap-8">
                 <ResourcePreview
                     resource={resource}
                     className="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-2xl sm:w-56 lg:w-64"

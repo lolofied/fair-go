@@ -3,6 +3,22 @@ export const SITE_NAME = "Fair Go";
 export const OG_IMAGE = `${SITE_URL}/og-image.jpg?v=2`;
 export const OG_LOCALE = "en_AU";
 
+/** Route path with trailing slash (except home). Matches Cloudflare static asset URLs. */
+export function canonicalPath(path: string): string {
+    if (!path || path === "/") {
+        return "/";
+    }
+
+    return path.endsWith("/") ? path : `${path}/`;
+}
+
+/** Absolute canonical URL for SEO metadata, sitemap entries, and redirects. */
+export function absoluteUrl(path: string): string {
+    const canonical = canonicalPath(path);
+
+    return canonical === "/" ? `${SITE_URL}/` : `${SITE_URL}${canonical}`;
+}
+
 export const OG_IMAGE_ALT =
     "Fair Go: a free 90-second unfair dismissal eligibility check under Australia's Fair Work Act.";
 
@@ -41,14 +57,14 @@ export function getLandingFaqItems(unfairDismissalDays: number): FaqItem[] {
     ];
 }
 
-export const BLOG_INDEX = "/blog";
-export const PRODUCT_GUIDES_INDEX = "/guides";
+export const BLOG_INDEX = canonicalPath("/blog");
+export const PRODUCT_GUIDES_INDEX = canonicalPath("/guides");
 
 /** Author shown on blog and product guide articles. */
 export const ARTICLE_AUTHOR = {
     name: "Tony",
     role: "Founder of Fair Go",
-    url: `${SITE_URL}/about`,
+    url: absoluteUrl("/about"),
 } as const;
 
 /** Authoritative external sources for employment law citations. */
@@ -79,20 +95,20 @@ export const CONTENT_REVIEW_POLICY = {
 export const RESOURCES_INDEX = "/resources";
 
 export const EMPLOYMENT_RESOURCE_ROUTES = {
-    timeLimit: "/blog/unfair-dismissal-time-limit",
-    eligibility: "/blog/unfair-dismissal-eligibility",
-    lodgeClaim: "/blog/how-to-lodge-unfair-dismissal",
-    compensation: "/blog/unfair-dismissal-compensation",
+    timeLimit: canonicalPath("/blog/unfair-dismissal-time-limit"),
+    eligibility: canonicalPath("/blog/unfair-dismissal-eligibility"),
+    lodgeClaim: canonicalPath("/blog/how-to-lodge-unfair-dismissal"),
+    compensation: canonicalPath("/blog/unfair-dismissal-compensation"),
 } as const;
 
 export const HELP_RESOURCE_ROUTES = {
-    runCheck: "/guides/run-the-eligibility-check",
-    afterCheck: "/guides/after-your-eligibility-check",
-    retrieveCase: "/guides/retrieve-a-saved-case",
-    caseProfile: "/guides/build-your-case-profile",
-    eventsEvidence: "/guides/add-events-and-evidence",
-    exportCase: "/guides/export-your-case-for-a-lawyer",
-    encryptedSync: "/guides/how-encrypted-sync-works",
+    runCheck: canonicalPath("/guides/run-the-eligibility-check"),
+    afterCheck: canonicalPath("/guides/after-your-eligibility-check"),
+    retrieveCase: canonicalPath("/guides/retrieve-a-saved-case"),
+    caseProfile: canonicalPath("/guides/build-your-case-profile"),
+    eventsEvidence: canonicalPath("/guides/add-events-and-evidence"),
+    exportCase: canonicalPath("/guides/export-your-case-for-a-lawyer"),
+    encryptedSync: canonicalPath("/guides/how-encrypted-sync-works"),
 } as const;
 
 export type ResourceSection = "employment" | "help";

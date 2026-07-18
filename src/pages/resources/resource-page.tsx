@@ -21,6 +21,7 @@ import { LandingFooter, LandingHeader } from "@/checker/components/landing-chrom
 import { Shell, ShellMain } from "@/components/layout/shell";
 import {
     ARTICLE_AUTHOR,
+    canonicalPath,
     RESOURCE_ENTRIES,
     RESOURCE_SECTION_LABELS,
     PRODUCT_GUIDES_INDEX,
@@ -381,7 +382,7 @@ export const GuidePage = ({
                                             {relatedResources.map(({ label, path: resourcePath }) => (
                                                 <li key={resourcePath}>
                                                     <Link
-                                                        to={resourcePath}
+                                                        to={canonicalPath(resourcePath)}
                                                         className="text-md font-medium text-brand-secondary transition duration-100 ease-linear hover:text-brand-secondary_hover"
                                                     >
                                                         {label}

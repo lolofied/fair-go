@@ -2,7 +2,7 @@ import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { initPostHog } from "@/analytics/posthog-client";
-import { LEGACY_GUIDE_REDIRECTS } from "@/config/site-seo";
+import { LEGACY_GUIDE_REDIRECTS, canonicalPath } from "@/config/site-seo";
 import { RouteLoadingFallback } from "@/components/layout/route-loading-fallback";
 import { HomeRoute } from "@/routing/home-route";
 import { ScrollToTop } from "@/routing/scroll-to-top";
@@ -73,7 +73,7 @@ createRoot(document.getElementById("root")!).render(
                             <Route path="/guides/export-your-case-for-a-lawyer" element={<LazyExportYourCaseForALawyerGuide />} />
                             <Route path="/guides/how-encrypted-sync-works" element={<LazyHowEncryptedSyncWorksGuide />} />
                             {Object.entries(LEGACY_GUIDE_REDIRECTS).map(([from, to]) => (
-                                <Route key={from} path={from} element={<Navigate to={to} replace />} />
+                                <Route key={from} path={from} element={<Navigate to={canonicalPath(to)} replace />} />
                             ))}
                             <Route path="*" element={<LazyNotFound />} />
                         </Routes>

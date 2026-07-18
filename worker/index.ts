@@ -1,5 +1,5 @@
 import { handleSupportContactRequest } from "./support-contact";
-import { LEGACY_GUIDE_REDIRECTS } from "../src/config/site-seo";
+import { canonicalPath, LEGACY_GUIDE_REDIRECTS } from "../src/config/site-seo";
 
 const API_HOST = "us.i.posthog.com";
 const ASSET_HOST = "us-assets.i.posthog.com";
@@ -111,7 +111,7 @@ function legacyRedirect(request: Request, pathname: string): Response | null {
         return null;
     }
 
-    return Response.redirect(new URL(target, request.url), 301);
+    return Response.redirect(new URL(canonicalPath(target), request.url), 301);
 }
 
 export default {

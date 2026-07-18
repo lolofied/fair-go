@@ -16,7 +16,7 @@ import { LandingFeatureIcon } from "@/checker/components/landing-nav-icon";
 import { LandingReveal, LandingRevealGroup, LandingRevealItem } from "@/checker/components/landing-reveal";
 import { arrowSlideClass, mobileBtnClass } from "@/components/layout/shell";
 import { getLegalConstants } from "@/config/legal-constants";
-import { getLandingFaqItems, EMPLOYMENT_RESOURCE_ENTRIES, BLOG_INDEX } from "@/config/site-seo";
+import { getLandingFaqItems, EMPLOYMENT_RESOURCE_ENTRIES, BLOG_INDEX, canonicalPath } from "@/config/site-seo";
 import { cx } from "@/utils/cx";
 
 type LandingBand = "primary" | "secondary" | "blue-wash" | "dark" | "brand";
@@ -347,7 +347,7 @@ export const LandingResourcesSection = () => (
             {EMPLOYMENT_RESOURCE_ENTRIES.map((resource) => (
                 <LandingRevealItem key={resource.path} variant="text">
                     <Link
-                        to={resource.path}
+                        to={canonicalPath(resource.path)}
                         className="group flex h-full flex-col rounded-2xl border border-secondary bg-primary p-6 transition duration-100 ease-linear hover:border-brand hover:bg-primary_hover"
                     >
                         <span className="text-xs font-semibold tracking-wide text-brand-secondary uppercase">

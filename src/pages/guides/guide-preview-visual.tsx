@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { ReactNode } from "react";
 import { ArrowRight, CheckCircle, Clock, Shield01 } from "@untitledui/icons";
-import { HELP_RESOURCE_ROUTES, type ResourceEntry } from "@/config/site-seo";
+import { canonicalPath, HELP_RESOURCE_ROUTES, type ResourceEntry } from "@/config/site-seo";
 import { cx } from "@/utils/cx";
 
 /** A neutral skeleton bar used in place of body text to keep previews simple. */
@@ -165,7 +165,7 @@ function GuidePreviewVisual({ resource, className }: { resource: ResourceEntry; 
 export function GuideListItem({ resource }: { resource: ResourceEntry }) {
     return (
         <li className="border-b border-secondary last:border-b-0">
-            <Link to={resource.path} className="group flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:gap-8">
+            <Link to={canonicalPath(resource.path)} className="group flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:gap-8">
                 <GuidePreviewVisual resource={resource} className="w-full shrink-0 sm:w-56 lg:w-64" />
                 <div className="min-w-0 flex-1">
                     <h3 className="text-xl font-semibold tracking-tight text-primary transition duration-100 ease-linear group-hover:text-brand-secondary sm:text-display-xs">

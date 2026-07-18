@@ -1,12 +1,8 @@
 import type { FaqItem } from "@/config/site-seo";
-import { ARTICLE_AUTHOR, OG_IMAGE, SITE_NAME, SITE_URL } from "@/config/site-seo";
+import { absoluteUrl, ARTICLE_AUTHOR, OG_IMAGE, SITE_NAME, SITE_URL } from "@/config/site-seo";
 import { SUPPORT_EMAIL } from "@/config/support-contact";
 
 type JsonLdObject = Record<string, unknown>;
-
-function absoluteUrl(path: string) {
-    return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
-}
 
 export function buildItemListSchema(items: { name: string; path: string }[]): JsonLdObject {
     return {
@@ -16,7 +12,7 @@ export function buildItemListSchema(items: { name: string; path: string }[]): Js
             "@type": "ListItem",
             position: index + 1,
             name: item.name,
-            url: item.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${item.path}`,
+            url: absoluteUrl(item.path),
         })),
     };
 }
