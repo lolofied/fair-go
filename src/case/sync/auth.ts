@@ -13,7 +13,7 @@ import type { KdfParams } from "@/case/crypto/types";
 import type { CaseFile } from "@/case/types";
 import { getSupabaseClient } from "@/case/sync/client";
 import { deadlineMetadataFromCase } from "@/case/sync/deadline-metadata";
-import { pgByteaToBytes } from "@/case/sync/encoding";
+import { bytesToPgBytea, pgByteaToBytes } from "@/case/sync/encoding";
 import { fetchPreloginKdf } from "@/case/sync/prelogin";
 import { profileInsertFromSignup, profileUpdateFromRewrap } from "@/case/sync/profile";
 import { clearSyncSession, getSyncDek, setSyncSession } from "@/case/sync/session";
@@ -34,6 +34,12 @@ export interface SignUpResult {
     bundle: SignupCryptoBundle;
 }
 
+interface WrappedDekProfile {
+    salt: Uint8Array;
+    kdfParams: KdfParams;
+    wrapped: { ciphertext: Uint8Array; nonce: Uint8Array };
+}
+
 function normalizeEmail(email: string): string {
     return email.trim().toLowerCase();
 }
@@ -50,11 +56,16 @@ async function deriveAuthHash(passphrase: string, salt: Uint8Array, kdfParams: K
     return authHash;
 }
 
-async function loadWrappedDek(userId: string): Promise<{
-    salt: Uint8Array;
-    kdfParams: KdfParams;
-    wrapped: { ciphertext: Uint8Array; nonce: Uint8Array };
-}> {
+function profileUpdateFromWrappedDek(profile: WrappedDekProfile): ReturnType<typeof profileUpdateFromRewrap> {
+    return {
+        kdf_salt: bytesToPgBytea(profile.salt),
+        kdf_params: profile.kdfParams,
+        wrapped_dek_passphrase: bytesToPgBytea(profile.wrapped.ciphertext),
+        wrapped_dek_passphrase_nonce: bytesToPgBytea(profile.wrapped.nonce),
+    };
+}
+
+async function loadWrappedDek(userId: string): Promise<WrappedDekProfile> {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
         .from("profiles")
@@ -196,6 +207,7 @@ export async function changeSyncPassphrase(
 
     const rewrap = await rewrapForNewPassphrase(dek, newPassphrase);
     const profileUpdate = profileUpdateFromRewrap(rewrap);
+    const previousProfileUpdate = profileUpdateFromWrappedDek(wrapped);
 
     const { error: profileError } = await supabase.from("profiles").update(profileUpdate).eq("user_id", user.id);
     if (profileError) {
@@ -206,6 +218,19 @@ export async function changeSyncPassphrase(
         password: authHashToSupabasePassword(rewrap.authHash),
     });
     if (authError) {
+        const { error: rollbackError } = await supabase.from("profiles").update(previousProfileUpdate).eq("user_id", user.id);
+        if (rollbackError) {
+            const { error: retryAuthError } = await supabase.auth.updateUser({
+                password: authHashToSupabasePassword(rewrap.authHash),
+            });
+            if (!retryAuthError) {
+                setSyncSession(user.id, dek);
+                return;
+            }
+            throw new SyncAuthError(
+                "Could not finish changing your passphrase. Keep this tab open and contact support before signing out.",
+            );
+        }
         throw new SyncAuthError(authError.message);
     }
 

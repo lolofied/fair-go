@@ -78,6 +78,16 @@ Deno.serve(async (req: Request) => {
 
     const account = userLookup.user;
 
+    const { data: existingProfile, error: existingProfileError } = await admin
+        .from("profiles")
+        .select("kdf_salt, kdf_params, wrapped_dek_passphrase, wrapped_dek_passphrase_nonce")
+        .eq("user_id", account.id)
+        .single();
+
+    if (existingProfileError || !existingProfile) {
+        return jsonResponse({ error: "Could not load encryption profile" }, 500);
+    }
+
     const { error: profileError } = await admin
         .from("profiles")
         .update({
@@ -97,6 +107,28 @@ Deno.serve(async (req: Request) => {
     });
 
     if (passwordError) {
+        const { error: rollbackError } = await admin
+            .from("profiles")
+            .update({
+                kdf_salt: existingProfile.kdf_salt,
+                kdf_params: existingProfile.kdf_params,
+                wrapped_dek_passphrase: existingProfile.wrapped_dek_passphrase,
+                wrapped_dek_passphrase_nonce: existingProfile.wrapped_dek_passphrase_nonce,
+            })
+            .eq("user_id", account.id);
+
+        if (rollbackError) {
+            const { error: retryPasswordError } = await admin.auth.admin.updateUserById(account.id, {
+                password: authHashPassword,
+            });
+            if (!retryPasswordError) {
+                return jsonResponse({ ok: true });
+            }
+            return jsonResponse(
+                { error: "Could not finish recovery reset. Contact support before signing out on other devices." },
+                500,
+            );
+        }
         return jsonResponse({ error: passwordError.message }, 500);
     }
 
