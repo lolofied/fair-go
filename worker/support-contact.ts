@@ -14,6 +14,14 @@ interface SupportContactEnv {
     SUPPORT_FROM_EMAIL?: string;
 }
 
+type CloudflareCache = Cache & {
+    put(request: Request, response: Response, options?: { expirationTtl?: number }): Promise<void>;
+};
+
+type CloudflareCacheStorage = CacheStorage & {
+    default: CloudflareCache;
+};
+
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
     return new Response(JSON.stringify(body), {
         status,
@@ -29,7 +37,7 @@ async function isRateLimited(ip: string): Promise<boolean> {
         return false;
     }
 
-    const cache = caches.default;
+    const cache = (caches as CloudflareCacheStorage).default;
     const cacheKey = new Request(`https://rate-limit.internal/support/${encodeURIComponent(ip)}`);
     const existing = await cache.match(cacheKey);
 
@@ -107,7 +115,7 @@ export async function handleSupportContactRequest(request: Request, env: Support
 
     if (!validated.ok) {
         if (validated.error === "spam_detected") {
-            return jsonResponse({ ok: true });
+            return jsonResponse({ ok: false, error: "submission_blocked" }, 400);
         }
 
         return jsonResponse({ ok: false, error: validated.error }, 400);

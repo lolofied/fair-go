@@ -111,12 +111,14 @@ export const SupportPage = () => {
                 ) : (
                     <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit}>
                         <div className="absolute left-[-9999px] h-px w-px overflow-hidden" aria-hidden="true">
-                            <label htmlFor="support-company">Company</label>
+                            <label htmlFor="support-extra-field">Leave this field blank</label>
                             <input
-                                id="support-company"
+                                id="support-extra-field"
                                 type="text"
                                 tabIndex={-1}
-                                autoComplete="off"
+                                autoComplete="new-password"
+                                data-1p-ignore="true"
+                                data-lpignore="true"
                                 value={company}
                                 onChange={(event) => setCompany(event.target.value)}
                             />
