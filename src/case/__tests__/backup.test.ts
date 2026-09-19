@@ -1,5 +1,17 @@
-import { describe, expect, it } from "vitest";
-import { decryptPayload, encryptPayload, encryptPayloadV1Legacy } from "@/case/backup";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { emptyCaseFile } from "@/case/seed";
+import { decryptPayload, encryptPayload, encryptPayloadV1Legacy, restoreBackupToDevice } from "@/case/backup";
+import { saveCaseFile } from "@/case/storage";
+
+vi.mock("@/case/storage", () => ({
+    getAllFiles: vi.fn(async () => ({})),
+    putFile: vi.fn(async () => undefined),
+    saveCaseFile: vi.fn(async () => undefined),
+}));
+
+beforeEach(() => {
+    vi.clearAllMocks();
+});
 
 describe("encrypted backup round-trip", () => {
     it("decrypts v2 backups with the right passphrase", async () => {
@@ -24,5 +36,22 @@ describe("encrypted backup round-trip", () => {
     it("fails with a clear error on the wrong passphrase", async () => {
         const envelope = await encryptPayload({ secret: true }, "right-passphrase");
         await expect(decryptPayload(envelope, "wrong-passphrase")).rejects.toThrow(/could not decrypt/i);
+    });
+
+    it("leaves encrypted sync before restoring local backup data", async () => {
+        const calls: string[] = [];
+        const caseFile = emptyCaseFile();
+        const signOutOfSync = vi.fn(async () => {
+            calls.push("sign-out");
+        });
+        vi.mocked(saveCaseFile).mockImplementation(async () => {
+            calls.push("save");
+        });
+
+        await restoreBackupToDevice({ caseFile, files: {} }, { signOutOfSync });
+
+        expect(signOutOfSync).toHaveBeenCalledTimes(1);
+        expect(saveCaseFile).toHaveBeenCalledWith(caseFile);
+        expect(calls).toEqual(["sign-out", "save"]);
     });
 });

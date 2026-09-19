@@ -163,6 +163,10 @@ export async function readEncryptedBackup(fileText: string, passphrase: string):
     return decryptPayload<BackupPayload>(envelope, passphrase);
 }
 
+interface RestoreBackupToDeviceOptions {
+    signOutOfSync?: () => Promise<void>;
+}
+
 /** Restore a decrypted payload into local storage (case file + files). */
 export async function restoreBackup(payload: BackupPayload): Promise<CaseFile> {
     for (const [ref, file] of Object.entries(payload.files)) {
@@ -170,6 +174,21 @@ export async function restoreBackup(payload: BackupPayload): Promise<CaseFile> {
     }
     await saveCaseFile(payload.caseFile);
     return payload.caseFile;
+}
+
+/**
+ * Restore a backup as local-only data. If encrypted sync is currently unlocked,
+ * leave that session first so the restored backup cannot be auto-pushed over the
+ * user's remote case by the sync bridge.
+ */
+export async function restoreBackupToDevice(
+    payload: BackupPayload,
+    options: RestoreBackupToDeviceOptions = {},
+): Promise<CaseFile> {
+    if (options.signOutOfSync) {
+        await options.signOutOfSync();
+    }
+    return restoreBackup(payload);
 }
 
 /** @deprecated Legacy v1 encrypt path for tests only. */

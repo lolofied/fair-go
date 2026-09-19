@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowLeft, LogIn01, UploadCloud02 } from "@untitledui/icons";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/base/buttons/button";
-import { readEncryptedBackup, restoreBackup } from "@/case/backup";
+import { readEncryptedBackup, restoreBackupToDevice } from "@/case/backup";
 import {
     mobileBtnClass,
     SectionCard,
@@ -22,7 +22,7 @@ import { SyncAuthError, useSync } from "@/case/sync/sync-provider";
 export const RetrieveCaseScreen = () => {
     const navigate = useNavigate();
     const { replaceFile } = useCase();
-    const { configured, loading, user, dekUnlocked, syncStatus, syncError, signIn } = useSync();
+    const { configured, loading, user, dekUnlocked, syncStatus, syncError, signIn, signOut } = useSync();
 
     const [email, setEmail] = useState("");
     const [passphrase, setPassphrase] = useState("");
@@ -70,7 +70,10 @@ export const RetrieveCaseScreen = () => {
         try {
             const text = await f.text();
             const payload = await readEncryptedBackup(text, restorePass);
-            const restored = await restoreBackup(payload);
+            const restored = await restoreBackupToDevice(
+                payload,
+                user || dekUnlocked ? { signOutOfSync: signOut } : undefined,
+            );
             replaceFile(restored);
             navigate("/case", { replace: true });
         } catch (e) {
