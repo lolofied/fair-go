@@ -3,6 +3,7 @@ import { deadlineDateForDays } from "@/checker/logic";
 import { getLegalConstants } from "@/config/legal-constants";
 import { bytesToPgBytea, pgByteaToBytes } from "@/case/sync/encoding";
 import { deadlineMetadataFromCase } from "@/case/sync/deadline-metadata";
+import { remoteCaseUpdatedAt } from "@/case/sync/engine";
 import { profileInsertFromSignup } from "@/case/sync/profile";
 import { createSignupBundle } from "@/case/crypto";
 import type { CaseFile } from "@/case/types";
@@ -56,5 +57,17 @@ describe("profile insert", () => {
         expect(row.kdf_params.algorithm).toBe("argon2id");
         expect(row.kdf_salt.startsWith("\\x")).toBe(true);
         expect(row.wrapped_dek_passphrase.startsWith("\\x")).toBe(true);
+    });
+});
+
+describe("remote case timestamps", () => {
+    it("uses the decrypted case edit timestamp instead of the server row write time for LWW", () => {
+        const caseFile = {
+            meta: {
+                updatedAt: "2025-06-01T11:00:00.000Z",
+            },
+        } as CaseFile;
+
+        expect(remoteCaseUpdatedAt(caseFile, "2025-06-01T12:00:00.000Z")).toBe("2025-06-01T11:00:00.000Z");
     });
 });

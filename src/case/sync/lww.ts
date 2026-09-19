@@ -1,4 +1,4 @@
-/** Last-write-wins using ISO timestamps from case metadata / case_blobs.updated_at. */
+/** Last-write-wins using ISO edit timestamps from local and decrypted remote case metadata. */
 
 export type SyncWinner = "local" | "remote" | "tie";
 

@@ -26,6 +26,10 @@ export interface ResolveOnLoginResult {
     applied: "local" | "remote" | "none";
 }
 
+export function remoteCaseUpdatedAt(caseFile: CaseFile, rowUpdatedAt: string): string {
+    return caseFile.meta.updatedAt || rowUpdatedAt;
+}
+
 async function updateProfileDeadlines(userId: string, caseFile: CaseFile): Promise<void> {
     const deadlines = deadlineMetadataFromCase(caseFile);
     const { error } = await getSupabaseClient()
@@ -143,7 +147,7 @@ export async function fetchRemoteCase(dek: Uint8Array, userId: string): Promise<
 
     return {
         caseFile,
-        updatedAt: blobRow.updated_at as string,
+        updatedAt: remoteCaseUpdatedAt(caseFile, blobRow.updated_at as string),
         fileRows: (fileRows ?? []) as FileRow[],
     };
 }
