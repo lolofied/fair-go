@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { clearAnalytics } from "@/checker/analytics";
 import { clearCheckerStorage, loadCheckerAnswers } from "@/checker/store";
 import { mergeCheckerIntoCase, newId, seedCaseFromChecker } from "@/case/seed";
+import { prepareExternalCaseReplacement } from "@/case/case-replacement";
 import { evidenceFileSizeError } from "@/case/evidence-upload";
 import { trackCaseDocumentAdded, trackCaseEventAdded, trackCaseWitnessAdded } from "@/analytics/product-analytics";
 import { deleteFile, loadCaseFile, purgeAll, putFile, saveCaseFile } from "@/case/storage";
@@ -250,7 +251,7 @@ export const CaseProvider = ({ children }: PropsWithChildren) => {
         [mutate],
     );
 
-    const replaceFile = useCallback((next: CaseFile) => setFile(next), []);
+    const replaceFile = useCallback((next: CaseFile) => setFile(prepareExternalCaseReplacement(next)), []);
 
     const reseedFromChecker = useCallback(() => {
         const answers = loadCheckerAnswers();

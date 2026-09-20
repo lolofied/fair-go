@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type PropsWithChildren } from "react";
 import { nextStep, resumeHistory, resumeScreen, stepSequence } from "@/checker/logic";
 import type { CheckerAnswers, StepId } from "@/checker/types";
+import { loadPersistedCheckerState, savePersistedCheckerState, type CheckerScreen } from "@/checker/storage";
 
-export type Screen = "intro" | "result" | StepId;
+export { clearCheckerStorage, loadCheckerAnswers, loadCheckerScreen } from "@/checker/storage";
+
+export type Screen = CheckerScreen;
 
 interface CheckerState {
     answers: CheckerAnswers;
@@ -19,8 +22,6 @@ type Action =
     | { type: "back" }
     | { type: "goToStep"; step: StepId }
     | { type: "reset" };
-
-const STORAGE_KEY = "fairgo.checker.v1";
 
 const initialState: CheckerState = { answers: {}, screen: "intro", history: [] };
 
@@ -73,42 +74,6 @@ function reducer(state: CheckerState, action: Action): CheckerState {
     }
 }
 
-function loadPersisted(): CheckerState {
-    if (typeof window === "undefined") return initialState;
-    try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return initialState;
-        const parsed = JSON.parse(raw) as Partial<CheckerState>;
-        return {
-            answers: parsed.answers ?? {},
-            screen: parsed.screen ?? "intro",
-            history: parsed.history ?? [],
-        };
-    } catch {
-        return initialState;
-    }
-}
-
-/** The persisted checker answers, for the documentation module's zero re-entry seeding. */
-export function loadCheckerAnswers(): CheckerAnswers {
-    return loadPersisted().answers;
-}
-
-/** The persisted checker screen (intro, result, or an in-progress step). */
-export function loadCheckerScreen(): Screen {
-    return loadPersisted().screen;
-}
-
-/** Remove the persisted checker state (used by the case module's right-to-erasure). */
-export function clearCheckerStorage(): void {
-    if (typeof window === "undefined") return;
-    try {
-        window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-        /* storage may be unavailable; nothing to clear */
-    }
-}
-
 interface CheckerContextValue {
     state: CheckerState;
     answers: CheckerAnswers;
@@ -127,14 +92,10 @@ interface CheckerContextValue {
 const CheckerContext = createContext<CheckerContextValue | null>(null);
 
 export const CheckerProvider = ({ children }: PropsWithChildren) => {
-    const [state, dispatch] = useReducer(reducer, undefined, loadPersisted);
+    const [state, dispatch] = useReducer(reducer, undefined, loadPersistedCheckerState);
 
     useEffect(() => {
-        try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            /* storage may be unavailable (private mode), so fail silently */
-        }
+        savePersistedCheckerState(state);
     }, [state]);
 
     const value = useMemo<CheckerContextValue>(
